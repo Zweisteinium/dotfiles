@@ -48,7 +48,7 @@ curl https://raw.githubusercontent.com/oh-my-fish/oh-my-fish/master/bin/install 
 
 1. Clone this repo:
    ```sh
-   git clone https://github.com/H3xaChad/dotfiles.git ~/dotfiles
+   git clone https://github.com/Zweisteinium/dotfiles.git ~/dotfiles
    ```
 
 2. Symlink configs with stow:
