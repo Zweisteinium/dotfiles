@@ -1,5 +1,8 @@
 ## My dotfiles :)
 
+For Arch-based systems; used on an AMD desktop and a hybrid NVIDIA laptop. Machine-specific
+settings switch themselves on by checking for the driver, tool or interface they need.
+
 **Note:** configs are expected under `~/.config`. `~/.zshenv` points zsh there.
 
 ### Prerequisites (Arch/CachyOS)
@@ -12,7 +15,14 @@ sudo pacman -S --needed git stow zsh fish neovim eza bat fastfetch wget curl \
   expac hwinfo tree-sitter-cli
 ```
 
-On hybrid NVIDIA laptops the GPU aliases also need `optimus-manager` from the AUR.
+The shell config uses English messages with German formats, so both locales must exist.
+Uncomment `en_US.UTF-8` and `de_DE.UTF-8` in `/etc/locale.gen`, then run `sudo locale-gen`.
+
+Optional:
+
+- Docker without sudo: `sudo usermod -aG docker $USER`, then log in again. Members of
+  this group effectively have root access.
+- GPU switching aliases on the laptop: `optimus-manager-git` from the AUR.
 
 Install oh-my-zsh:
 
@@ -45,6 +55,8 @@ curl https://raw.githubusercontent.com/oh-my-fish/oh-my-fish/master/bin/install 
    ```sh
    cd ~/dotfiles && stow --target="$HOME" .
    ```
+   If stow reports a conflict, compare that file with the repo version, move it away and
+   run stow again.
 
 3. Ensure zsh plugin symlinks exist (needed for this setup):
    ```sh

@@ -1,0 +1,9 @@
+# Applies to every repo (git reads this path by default). Only OS and editor
+# noise belongs here; build output and lockfiles are each project's decision.
+.directory
+.Trash-*/
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo

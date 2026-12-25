@@ -37,9 +37,6 @@ plugins=(
   zsh-syntax-highlighting  # must stay last
 )
 
-# Source locales (language configuration)
-source /etc/locale.conf
-
 source $ZSH/oh-my-zsh.sh
 
 # Source environment variables from .env_vars if the file exists
@@ -68,4 +65,4 @@ typeset -U path  # drop duplicate PATH entries in nested shells
 export PNPM_HOME="$HOME/.local/share/pnpm"
 path=("$PNPM_HOME/bin" "$PNPM_HOME" $path)  # pnpm 11+ links global binaries in bin/
 # pnpm end
-case ":${PATH-}:" in *:'/home/david/.local/share/llm/bin':*) ;; *) export PATH='/home/david/.local/share/llm/bin'${PATH:+":$PATH"} ;; esac
+path=("$HOME/.local/share/llm/bin" $path)

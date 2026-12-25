@@ -7,12 +7,17 @@
 # with the reason, and reported at the end.
 #
 # The generated files are overwritten on every run - never hand-edit them.
+# Lines may start with a guard, `[ test ] && ` or `command -v tool >/dev/null && `,
+# which fish understands as is.
+#
 # Fish code that has no counterpart in the shared config (see conf.d/nvm.fish)
 # belongs in its own conf.d file instead.
 
 set -g SHELL_DIR ~/.config/shell
 set -g FISH_CONF_DIR ~/.config/fish/conf.d
 set -g skipped 0
+# The outer group always takes part: fish drops unmatched groups from its output.
+set -g GUARD '((?:(?:\[ .+? \]|command -v \S+ >/dev/null) && )?)'
 
 # --- helpers ---------------------------------------------------------------
 
@@ -76,13 +81,14 @@ function __csc_convert_env
             continue
         end
 
-        set -l m (string match -r '^\s*export\s+([A-Za-z_][A-Za-z0-9_]*)=(.*)$' -- $line)
+        set -l m (string match -r '^\s*'$GUARD'export\s+([A-Za-z_][A-Za-z0-9_]*)=(.*)$' -- $line)
         if test (count $m) -eq 0
             __csc_skip $out 'not an export' $line
             continue
         end
-        set -l name $m[2]
-        set -l value $m[3]
+        set -l guard $m[2]
+        set -l name $m[3]
+        set -l value $m[4]
 
         set -l code
         if test $name = PATH
@@ -97,6 +103,7 @@ function __csc_convert_env
             # including "$(cmd)" substitutions.
             set code "set -gx $name $value"
         end
+        set code "$guard$code"
 
         if __csc_parses $code
             printf '%s\n' $code >>$out
@@ -139,14 +146,15 @@ function __csc_convert_aliases
             continue
         end
 
-        set -l m (string match -r '^\s*alias\s+([^=\s]+)=(.*)$' -- $line)
+        set -l m (string match -r '^\s*'$GUARD'alias\s+([^=\s]+)=(.*)$' -- $line)
         if test (count $m) -eq 0
             __csc_skip $out 'not an alias' $line
             continue
         end
-        set -l name $m[2]
+        set -l guard $m[2]
+        set -l name $m[3]
 
-        if not __csc_split_alias $m[3]
+        if not __csc_split_alias $m[4]
             __csc_skip $out 'cannot separate body from comment' $line
             continue
         end
@@ -163,7 +171,9 @@ function __csc_convert_aliases
         end
 
         set -l code
-        if string match -qr '&\s*$' -- $inner
+        if string match -qr '&\s*$' -- $inner; and test -n "$guard"
+            __csc_skip $out 'guards do not work on background aliases' $line
+        else if string match -qr '&\s*$' -- $inner
             # fish's alias appends $argv, which would land after the & and be
             # run as its own command. Emit a function and place $argv itself.
             set -l cmd (string replace -r '\s*&\s*$' '' -- $inner)
@@ -178,7 +188,7 @@ end"
         else
             set code "alias $name=$body"
             if __csc_alias_parses $code
-                printf '%s%s\n' $code $trailer >>$out
+                printf '%s%s%s\n' "$guard" $code $trailer >>$out
             else
                 __csc_skip $out 'fish cannot parse this body' $line
             end

@@ -1,62 +1,38 @@
 #!/bin/bash
-
+# Downgrade all packages listed in a config file, in one pacman transaction.
+#
 # Usage: ./downgrade_packages.sh <config_file>
-# Example: ./downgrade_packages.sh packages.conf
+# Lines: <package> <version> [yes]    "yes" also adds the package to IgnorePkg
 
-# Check if a config file is provided
-if [ -z "$1" ]; then
-    echo "Error: Please provide a configuration file."
+set -euo pipefail
+
+if [[ ! -r "${1-}" ]]; then
+    echo "Usage: $0 <config_file>" >&2
     exit 1
 fi
 
-CONFIG_FILE="$1"
-
-# Check if 'downgrade' command is installed
-if ! command -v downgrade &> /dev/null; then
-    echo "The 'downgrade' tool is not installed. Installing it now..."
-    sudo pacman -S downgrade
-fi
-
-# Array to store packages to add to IgnorePkg
-ignore_packages=()
-
-# Read each line in the config file
-while IFS=' ' read -r package version ignore; do
-    # Skip empty lines or lines starting with '#'
-    if [[ -z "$package" || "$package" == \#* ]]; then
-        continue
+pinned=()
+unpinned=()
+while read -r package version ignore _ || [[ -n "$package" ]]; do
+    [[ -z "$package" || "$package" == \#* ]] && continue
+    if [[ -z "$version" ]]; then
+        echo "Error: no version given for $package" >&2
+        exit 1
     fi
-
-    echo "Attempting to downgrade $package to version $version..."
-    echo "y" | sudo downgrade "$package" "$version"
-    
-    # Check if downgrade succeeded
-    if [ $? -ne 0 ]; then
-        echo "Failed to downgrade $package. Please check if version $version is available."
+    if [[ "$ignore" == "yes" ]]; then
+        pinned+=("$package=$version")
     else
-        echo "$package successfully downgraded to version $version."
-        # Add package to ignore list if specified
-        if [ "$ignore" == "yes" ]; then
-            ignore_packages+=("$package")
-        fi
+        unpinned+=("$package=$version")
     fi
-done < "$CONFIG_FILE"
+done < "$1"
 
-# Add packages to IgnorePkg in /etc/pacman.conf if specified
-if [ ${#ignore_packages[@]} -gt 0 ]; then
-    echo "Adding specified packages to IgnorePkg to prevent future updates..."
-    ignore_line="IgnorePkg = ${ignore_packages[*]}"
-    
-    # Check if the packages are already in IgnorePkg
-    if ! grep -q "^$ignore_line" /etc/pacman.conf; then
-        echo "$ignore_line" | sudo tee -a /etc/pacman.conf > /dev/null
-        echo "Packages added to IgnorePkg."
-    else
-        echo "Specified packages are already in IgnorePkg."
-    fi
-else
-    echo "No packages specified for IgnorePkg."
+command -v downgrade > /dev/null || paru -S --needed downgrade
+
+# --latest takes the newest build of the given version instead of prompting.
+# pacman still shows the transaction and asks before changing anything.
+if (( ${#pinned[@]} )); then
+    sudo downgrade --latest --ignore always "${pinned[@]}"
 fi
-
-echo "Downgrade process complete!"
-
+if (( ${#unpinned[@]} )); then
+    sudo downgrade --latest --ignore never "${unpinned[@]}"
+fi

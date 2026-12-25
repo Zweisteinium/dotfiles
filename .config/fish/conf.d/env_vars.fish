@@ -1,14 +1,22 @@
 # Auto-generated from ~/.config/shell/.env_vars - do not edit.
 # Run ~/.config/fish/convert_shell_config.fish to regenerate.
 
-# Set language vars to english
+# English messages, German units and formats. LC_ALL would override all LC_* below.
 set -gx LANG en_US.UTF-8
-set -gx LC_ALL en_US.UTF-8
+set -gx LC_ADDRESS de_DE.UTF-8
+set -gx LC_IDENTIFICATION de_DE.UTF-8
+set -gx LC_MEASUREMENT de_DE.UTF-8
+set -gx LC_MONETARY de_DE.UTF-8
+set -gx LC_NAME de_DE.UTF-8
+set -gx LC_NUMERIC de_DE.UTF-8
+set -gx LC_PAPER de_DE.UTF-8
+set -gx LC_TELEPHONE de_DE.UTF-8
+set -gx LC_TIME de_DE.UTF-8
 
-# Nvidia
-set -gx __NV_PRIME_RENDER_OFFLOAD 1
-set -gx __GLX_VENDOR_LIBRARY_NAME nvidia
-set -gx __VK_LAYER_NV_optimus NVIDIA_only
+# Render on the NVIDIA GPU of hybrid laptops, only while its driver is loaded
+[ -d /proc/driver/nvidia ] && set -gx __NV_PRIME_RENDER_OFFLOAD 1
+[ -d /proc/driver/nvidia ] && set -gx __GLX_VENDOR_LIBRARY_NAME nvidia
+[ -d /proc/driver/nvidia ] && set -gx __VK_LAYER_NV_optimus NVIDIA_only
 
 # Multithreaded make
 set -gx MAKEFLAGS "-j$(nproc)"

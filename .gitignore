@@ -7,6 +7,9 @@
 **/.zsh_history
 **/.zcompdump*
 
+# Fish universal variables are per-machine state
+.config/fish/fish_variables
+
 # Exclude the oh-my-zsh config, since this is a git repository itself, containing no important configuration
 .config/oh-my-zsh
 

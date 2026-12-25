@@ -4,16 +4,18 @@
 # Aliases shared by zsh and fish, translated by convert_shell_config.fish.
 # Keep every body parseable by both shells: no bash subshells, and write a
 # literal $ as \$ so fish does not read it as the start of a variable.
+# To limit a line to some machines, prefix it with `[ test ] && ` or
+# `command -v tool >/dev/null && `; both shells understand these.
 
 # Listing (eza replaces the abandoned exa)
-alias ls='eza -al --color=always --group-directories-first --icons=auto'  # preferred listing
-alias la='eza -a --color=always --group-directories-first --icons=auto'  # all files and dirs
-alias ll='eza -l --color=always --group-directories-first --icons=auto'  # long format
-alias lt='eza -aT --color=always --group-directories-first --icons=auto'  # tree listing
-alias l.='eza -d --color=always --group-directories-first --icons=auto .*'  # only dotfiles
+command -v eza >/dev/null && alias ls='eza -al --color=always --group-directories-first --icons=auto'  # preferred listing
+command -v eza >/dev/null && alias la='eza -a --color=always --group-directories-first --icons=auto'  # all files and dirs
+command -v eza >/dev/null && alias ll='eza -l --color=always --group-directories-first --icons=auto'  # long format
+command -v eza >/dev/null && alias lt='eza -aT --color=always --group-directories-first --icons=auto'  # tree listing
+command -v eza >/dev/null && alias l.='eza -d --color=always --group-directories-first --icons=auto .*'  # only dotfiles
 
 # Modern CLI tool overrides
-alias cat='bat --style=plain'  # syntax-highlighted cat
+command -v bat >/dev/null && alias cat='bat --style=plain'  # syntax-highlighted cat
 
 # Navigation
 alias ..='cd ..'
@@ -43,7 +45,6 @@ alias ac='$EDITOR ~/.config/shell/.aliases'
 alias ec='$EDITOR ~/.config/shell/.env_vars'
 
 # Misc tools
-alias docker='sudo docker'
 alias vencord-install='sh -c "$(curl -sS https://raw.githubusercontent.com/Vendicated/VencordInstaller/main/install.sh)"'
 
 # Network & VPN
@@ -61,10 +62,7 @@ alias rip='expac --timefmt="%Y-%m-%d %T" "%l\t%n %v" | sort | tail -200 | nl'  #
 # Java - Arch specific
 alias java-g='archlinux-java get'
 alias java-s='archlinux-java status'
-alias java-set8='sudo archlinux-java set java-8-openjdk'
-alias java-set11='sudo archlinux-java set java-11-openjdk'
-alias java-set17='sudo archlinux-java set java-17-openjdk'
-alias java-set21='sudo archlinux-java set java-21-openjdk'
+alias java-set='sudo archlinux-java set'  # takes a name listed by java-s
 
 # KDE specific
 alias plasmarestart='systemctl --user restart plasma-plasmashell'
@@ -72,17 +70,18 @@ alias fixkwin='qdbus6 org.kde.KWin /KWin reconfigure'
 alias mailspring='mailspring --password-store="kwallet5"'
 
 # Switch used GPU - hybrid GPUs (internal + NVIDIA)
-alias getgpu='optimus-manager --print-mode'
-alias integratedgpu='optimus-manager --switch integrated --no-confirm'
-alias nvidiagpu='optimus-manager --switch nvidia --no-confirm'
-alias hybridgpu='optimus-manager --switch hybrid --no-confirm'
+command -v optimus-manager >/dev/null && alias getgpu='optimus-manager --print-mode'
+command -v optimus-manager >/dev/null && alias integratedgpu='optimus-manager --switch integrated --no-confirm'
+command -v optimus-manager >/dev/null && alias nvidiagpu='optimus-manager --switch nvidia --no-confirm'
+command -v optimus-manager >/dev/null && alias hybridgpu='optimus-manager --switch hybrid --no-confirm'
 
 # Hacking with airmon :)
-alias wlan-monitor='sudo airmon-ng start wlo1 && sudo airmon-ng check kill'
-alias wlan-managed='sudo airmon-ng stop wlo1mon && sudo systemctl restart NetworkManager'
-alias airodump='sudo airodump-ng wlo1mon'
+# wifi_iface.sh finds the interface, whose name differs per machine and mode
+alias wlan-monitor='sudo airmon-ng check kill && sudo airmon-ng start $(~/.config/scripts/wifi_iface.sh)'
+alias wlan-managed='sudo airmon-ng stop $(~/.config/scripts/wifi_iface.sh) && sudo systemctl restart NetworkManager'
+alias airodump='sudo airodump-ng $(~/.config/scripts/wifi_iface.sh)'
 alias clearshakes='sudo rm -i ~/Documents/Aircrack/Handshakes/*'
-alias deauth='sudo aireplay-ng wlo1mon --deauth'
+alias deauth='sudo aireplay-ng $(~/.config/scripts/wifi_iface.sh) --deauth'
 
 # Project shortcuts
 function cshack --description 'alias cshack=env -C ~/Dev/Rust/deadlocked cargo run --release &'
