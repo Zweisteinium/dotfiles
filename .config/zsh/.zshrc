@@ -33,8 +33,8 @@ plugins=(
   history
   emoji
   encode64
-  zsh-syntax-highlighting
   zsh-autosuggestions
+  zsh-syntax-highlighting  # must stay last
 )
 
 # Source locales (language configuration)
@@ -62,12 +62,10 @@ ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=blue'
 
 # figlet "Lets go zsh" | lolcat
 
-export PATH=$PATH:/home/david/.spicetify
+typeset -U path  # drop duplicate PATH entries in nested shells
 
 # pnpm
-export PNPM_HOME="/home/david/.local/share/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
+export PNPM_HOME="$HOME/.local/share/pnpm"
+path=("$PNPM_HOME/bin" "$PNPM_HOME" $path)  # pnpm 11+ links global binaries in bin/
 # pnpm end
+case ":${PATH-}:" in *:'/home/david/.local/share/llm/bin':*) ;; *) export PATH='/home/david/.local/share/llm/bin'${PATH:+":$PATH"} ;; esac

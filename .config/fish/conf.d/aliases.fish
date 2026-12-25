@@ -30,7 +30,7 @@ alias grep='grep --color=auto'
 
 # Archives
 alias tarnow='tar -acf'
-alias untar='tar -zxvf'
+alias untar='tar -xvf'
 
 # Systemd, logging & audio
 alias jctl='journalctl -p 3 -xb'

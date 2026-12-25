@@ -1,6 +1,6 @@
 ## My dotfiles :)
 
-**Note:** configs are expected under `~/.config` (zsh, fish, nvim, scripts).
+**Note:** configs are expected under `~/.config`. `~/.zshenv` points zsh there.
 
 ### Prerequisites (Arch/CachyOS)
 
@@ -9,8 +9,10 @@ Install required packages:
 ```sh
 sudo pacman -S --needed git stow zsh fish neovim eza bat fastfetch wget curl \
   zsh-autosuggestions zsh-syntax-highlighting wireguard-tools aircrack-ng \
-  optimus-manager expac
+  expac hwinfo tree-sitter-cli
 ```
+
+On hybrid NVIDIA laptops the GPU aliases also need `optimus-manager` from the AUR.
 
 Install oh-my-zsh:
 
@@ -46,6 +48,7 @@ curl https://raw.githubusercontent.com/oh-my-fish/oh-my-fish/master/bin/install 
 
 3. Ensure zsh plugin symlinks exist (needed for this setup):
    ```sh
+   ZSH_CUSTOM=~/.config/oh-my-zsh/custom
    mkdir -p $ZSH_CUSTOM/plugins/zsh-autosuggestions $ZSH_CUSTOM/plugins/zsh-syntax-highlighting
    ln -sf /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh $ZSH_CUSTOM/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
    ln -sf /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh $ZSH_CUSTOM/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh

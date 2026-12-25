@@ -24,16 +24,11 @@ set -gx EDITOR "nvim"
 # User-installed command-line tools
 fish_add_path "$HOME/.local/bin"
 
-# ROCm paths
-fish_add_path "/opt/rocm/bin"
-set -gx LD_LIBRARY_PATH /opt/rocm/lib
-
 # Launch steam always with 1.25 scaling (doesn't seem to work...)
 set -gx STEAM_FORCE_DESKTOPUI_SCALING 1.25
 
-# Ensure multithreaded builds for cmake and ninja
+# Multithreaded cmake builds (ninja is parallel by default)
 set -gx CMAKE_BUILD_PARALLEL_LEVEL $(nproc)
-set -gx NINJAJOBS $(nproc)
 
 # NVM Config
 # Not translated (fish cannot parse this value):
